@@ -1,46 +1,286 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>CSA Study Desk</title>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSA Study Desk · Practice & review</title>
 <style>
-*{box-sizing:border-box}body{background:#eff4f2;color:#163638;font:17px/1.5 system-ui;margin:0}main{max-width:730px;margin:5vh auto;padding:18px}header,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header{font-weight:750}article{background:white;padding:clamp(18px,5vw,42px);border-radius:22px;margin:22px 0;box-shadow:0 12px 40px #1538320d}progress{width:100%;accent-color:#087965;height:10px}h1{font-size:clamp(22px,4vw,29px);line-height:1.28}small{color:#37655e;font-weight:650}button,label{font:inherit;border-radius:12px;padding:13px 17px;cursor:pointer}button{background:#075e54;color:white;border:none;font-weight:650}header button{background:#d7e8e3;color:#134f49;font-size:14px}label{display:block;border:1px solid #cfddda;margin:10px 0}label:has(:checked){background:#eaf8f4;border-color:#087965}input{accent-color:#087965;margin-right:14px}footer{margin-top:24px}aside{background:#fff4dc;padding:18px;border-radius:12px;margin-top:16px}label.good{background:#dbf7e8;border-color:#14845a}label.bad{background:#ffeded;border-color:#c55050}
+*{box-sizing:border-box}body{--bg:#f4f6fa;--paper:white;--ink:#182840;--sub:#526580;--line:#dce3ed;--accent:#126958;--soft:#ddf6ed;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui;margin:0}body.dark{color-scheme:dark;--bg:#101b2a;--paper:#1b2a40;--ink:#edf5ff;--sub:#b3c4d7;--line:#394a61;--accent:#82e8cc;--soft:#164739}
+main,header,footer{width:min(1040px,93%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:24px 0}header b{font-size:21px;letter-spacing:-.7px}strong,small,a{color:var(--accent)}small{font-weight:750;letter-spacing:1px}button,select,label{font:inherit;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:11px 16px;cursor:pointer;max-width:100%}button{font-size:15px;font-weight:650}button:hover,label:hover{border-color:var(--accent)}button:disabled{opacity:.5;cursor:default}.primary{background:#11695b;color:white;border-color:transparent}.hero{background:radial-gradient(ellipse at right top,#26576a,transparent 68%),#162b47;color:white;padding:clamp(22px,4vw,42px);border-radius:24px}.hero small,.hero p{color:#c0e9e1}.hero button{background:#98f1cf;color:#112c38;border:none;padding:14px 22px}h1,h2,h3,p{margin:8px 0 16px}h1{font-size:clamp(28px,4vw,42px);line-height:1.15;letter-spacing:-1px}h2{font-size:22px;line-height:1.35}p,footer{color:var(--sub)}.grid,.stats{display:grid;gap:16px;margin:18px 0;grid-template-columns:1.45fr 1fr}.stats{grid-template-columns:repeat(3,1fr)}section,article{background:var(--paper);padding:22px;border:1px solid var(--line);border-radius:18px;min-width:0}article{max-width:800px;margin:auto}section+section{margin-top:16px}.stats section,.grid>section{margin:0}.stats b{display:block;font-size:28px}.domain{width:100%;text-align:left;margin-top:10px}.domain span{display:block;color:var(--sub);font-weight:400}progress{width:100%;height:10px;accent-color:#16957c}label{display:flex;gap:12px;margin:12px 0;align-items:baseline}input{accent-color:#127969;flex:none}label:has(:checked),.soft{background:var(--soft)}.soft{padding:14px;border-radius:12px;margin:14px 0}footer{padding:28px 0;font-size:13px}details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer}nav{display:flex;gap:7px;flex-wrap:wrap}.map button{padding:7px;width:44px}.map .active{outline:2px solid var(--accent)}#clock{font-weight:bold;font-variant-numeric:tabular-nums}.chart{display:flex;align-items:end;height:110px;gap:5px;margin:16px 0}.chart div{flex:1;background:var(--soft);border-top:3px solid var(--accent);font-size:12px;text-align:center;min-height:23px}button:focus-visible,summary:focus-visible{outline:3px solid #db8b22}@media(max-width:700px){.grid{grid-template-columns:1fr}.stats{gap:5px}.stats section{padding:10px;font-size:13px}section,article{padding:16px}header{padding:14px 0}.stats b{font-size:23px}button{padding:10px}}
 </style>
-<main><header>CSA / Study Desk<button id=mode>Flashcards</button></header><article id=panel aria-live=polite></article><small>Independent ServiceNow CSA practice · Unofficial study material</small></main>
+<body><header><b>◩ &nbsp; CSA Study Desk</b><nav><button onclick="home()">Dashboard</button><button id="theme" onclick="state.dark=!state.dark;save();paint()">Dark mode</button></nav></header>
+<main></main><footer><span>Independent practice · Unofficial · Progress stays in this browser</span><a href="https://learning.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0011554">ServiceNow blueprint ↗</a><span id="warning" role="alert"></span></footer>
 <script>
-const bank=[
-['Access controls','An analyst can open an incident but cannot see its Cost field. Which permission should you investigate first?',['Table create','Field read','Field write','Table delete'],'1','Opening the record confirms record access. Reading a particular field can require an additional field read check.'],
-['Access controls','Which two permissions cover viewing and changing a protected field, assuming record access is granted?',['Read','Delete','Write','Create'],'02','Read controls visibility. Write controls changes to an existing value.'],
-['Access controls','An Allow If rule requires the itil role and a state other than Closed. An itil user opens a closed ticket. Does this rule grant write access?',['Yes, the role is enough','Yes, opening grants write','No, the state condition fails'],'2','Both requirements must pass for this rule to grant access. Other rules may also apply.'],
-['Access controls','Which variable can an ACL script explicitly set to true to pass its script check?',['answer','isAllowed','displayValue'],'0','Use answer = true when the script logic permits access. Role and condition checks still apply.'],
-['Data model','An incident must link to one existing user as its caller. Which field type fits?',['Boolean','Choice','Reference'],'2','A reference stores a link to a record in another table.'],
-['Data model','A report needs the email address on the user record linked by Caller. Which technique follows that link?',['Coalescing','Dot-walking','Impersonation'],'1','Follow Caller → Email to retrieve the related value without copying it.'],
-['Imports','Where are incoming spreadsheet rows staged before transformation?',['Import set table','Update set','Access control list'],'0','The import set table holds source rows before a transform map sends data to the target.'],
-['Imports','An import should update a matching employee record based on employee number. Which field map option identifies matches?',['Mandatory','Read only','Coalesce'],'2','Coalesce uses matching values to locate existing target records. Choose a reliable unique key.'],
-['Forms','Which two field behaviors can a UI Policy Action control on a form?',['Mandatory','Database indexing','Visible','Table inheritance'],'02','UI Policy Actions can set mandatory, visible and read-only behavior.'],
-['Forms','Which client script type responds when a user changes the value of a specific field?',['onLoad','onChange','onSubmit'],'1','onChange responds to field changes. onSubmit runs when submitting the form.'],
-['Service catalog','Which catalog feature lets a user create a task record such as an incident directly through a simplified form?',['Record producer','Order guide','Variable set'],'0','A record producer creates a record in its target table using catalog input.'],
-['Service catalog','A new hire needs a laptop, phone and access badge requested together as separate catalog items. What should you configure?',['Dictionary override','Record producer','Order guide'],'2','An order guide groups several catalog items into one guided ordering experience.']
-]
-const panel=document.querySelector('#panel'), mode=document.querySelector('#mode')
-let cards=false, deck, pos, missed
-function start(items=bank){deck=items;pos=0;missed=[];show()}
-mode.onclick=()=>{cards=!cards;mode.textContent=cards?'Practice quiz':'Flashcards';start()}
-function show(){
- if(pos===deck.length){
- panel.innerHTML=cards?'<h1>Deck complete</h1>':'<small>SESSION RESULTS</small><h1>'+ (pos-missed.length)+' / '+pos+' correct · '+Math.round(100*(pos-missed.length)/pos)+'%</h1><p>'+ (missed.length?'Review these topics — '+[...new Set(missed.map(q=>q[0]))].join(', '):'All answers correct.')+'</p>'
- panel.innerHTML+='<footer><button id=again>Restart all</button>'+(missed.length?'<button id=retry>Retry missed</button>':'')+'</footer>'
- panel.querySelector('#again').onclick=()=>start()
- if(missed.length)panel.querySelector('#retry').onclick=()=>start(missed)
- return}
- const q=deck[pos], [topic,title,choices,key,why]=q
- panel.innerHTML='<small>'+topic+' · '+(pos+1)+' of '+deck.length+'</small><progress value="'+(pos+1)+'" max="'+deck.length+'"></progress><h1>'+title+'</h1>'+(cards?'':'Choose '+key.length+choices.map((a,i)=>'<label><input name=a type='+(key.length>1?'checkbox':'radio')+' value='+i+'>'+a+'</label>').join(''))+'<div role=status></div><footer><button>'+(cards?'Reveal answer':'Check answer')+'</button></footer>'
- const button=panel.querySelector('button'),note=panel.querySelector('div')
- button.onclick=()=>{
- const inputs=[...panel.querySelectorAll('input')],pick=inputs.filter(x=>x.checked).map(x=>x.value).join('')
- if(!cards&&pick.length!==key.length){note.textContent='Select exactly '+key.length+' to continue.';return}
- if(!cards&&pick!==key)missed.push(q)
- inputs.forEach(x=>{x.disabled=true;x.parentElement.className=key.includes(x.value)?'good':x.checked?'bad':''})
- note.innerHTML='<aside><b>'+(cards?'':pick===key?'Correct · ':'Review · ')+[...key].map(i=>choices[i]).join(' and ')+'</b><br>'+why+'</aside>'
- button.textContent=pos+1===deck.length?'Finish':'Next'
- button.onclick=()=>{pos++;show()}
- }}
-start()
-</script></html>
+const data=`Instance|Give a company its own running platform environment|It has its own URL, data and configuration.
+Development instance|Build changes away from live users|Developers configure and test initial changes here.
+Test instance|Validate a release before promoting it to production|A separate environment supports acceptance testing.
+Production instance|Process real customer requests in daily operations|Live business data belongs here.
+Clone|Refresh a sandbox with a copy of another instance|Cloning copies instance content and can overwrite target data.
+Personal Developer Instance|Practice in a developer sandbox outside the employer's environment|The developer program provides individual learning environments.
+All menu|Browse applications and modules available to the signed-in user|Access depends on permissions.
+Favorites|Keep a shortcut to a frequently used module|The star bookmarks an item for later.
+History|Return to a recently visited record without remembering its number|Recent navigation is recorded here.
+Global search|Find matching content across multiple searchable sources|Search results respect access controls.
+Navigation filter|Narrow the visible application menu by typing a module name|This filters navigation entries.
+User menu|Open personal account options from the avatar|Account actions are grouped under the profile menu.
+Application|Group related capabilities such as incident management|An application can contain multiple modules.
+Module|Provide a navigation link that opens a particular list|A module is an entry within an application menu.
+Record|Describe one incident stored as a single row|Each row represents one item.
+Field|Describe one attribute such as the incident priority|A column defines a property of each row.
+List|Browse many matching incidents together|Each row can open a record.
+Form|Inspect one incident and its detailed attributes|A form displays fields for a single record.
+#
+Plugin|Activate an optional platform capability and its dependencies|Review prerequisites and entitlements before activation.
+ServiceNow Store|Find certified partner applications for an instance|The marketplace distributes applications and integrations.
+Application Manager|Review installed applications and available upgrades|It manages application installation and versions.
+System property|Set an instance configuration value read by platform code|A property can affect multiple users.
+User preference|Remember a display setting for one individual|Personal settings are associated with the user.
+Application scope|Define a namespace and boundary for application resources|Scope helps control access between applications.
+Impersonation|Reproduce a user's navigation experience without their password|The administrator acts in another user's context.
+Elevate role|Temporarily activate a privileged role already available to you|Some privileges require explicit session elevation.
+Group|Manage a collection of users who share work|Membership can also confer roles.
+Role|Represent a named set of permissions|Access checks can test whether a user has a role.
+User record|Maintain one person's login identity and contact details|User identities reside in sys_user.
+Delegation|Let a colleague handle approvals during an absence|Delegates act on selected responsibilities for a specified period.
+Workspace|Give agents a unified interface for managing multiple cases|Workspaces organize role-specific tasks and context.
+Employee Center|Provide employees a single destination to request help across departments|It brings services and knowledge together.
+UI Builder|Compose pages for configurable workspace experiences|It assembles components and data resources.
+Service Portal|Build a portal experience using pages and widgets|Widgets provide reusable portal functionality.
+Theme|Apply a coordinated visual style across an experience|Themes define visual choices such as colors.
+Time zone preference|Show timestamps in an individual's local region|The display can change without altering the stored instant.
+#
+Filter|Restrict the rows returned by a list|Conditions determine which records qualify.
+Breadcrumb|Inspect or remove an applied list condition above the rows|The trail represents the active query.
+Group by|Organize rows into collapsible sections by assignment group|Records sharing a value appear together.
+Sort descending|Show the latest Created timestamps first|Larger date values appear before smaller ones.
+Tag|Attach a reusable label to otherwise unrelated records|Labels help organize records independently of field values.
+Personalize list|Change which columns appear for your own account|The list gear saves personal column choices.
+AND|Require both Active is true and Priority is 1|Every joined condition must hold.
+OR|Accept either of two alternative condition matches|At least one alternative must hold.
+Is empty|Find tickets with no assignee|The field must have no value.
+Starts with|Match descriptions beginning with VPN|Only a prefix match is required.
+Contains|Find a word fragment anywhere in a description|The match may occur in the middle.
+Is one of|Match a choice against several selected values|A single field can be compared with a set.
+Form section|Organize related fields under a heading on a form|Sections divide the layout into blocks.
+Related list|Show child tasks beneath a parent record|A relationship determines the rows displayed.
+Formatter|Embed an activity stream among form sections|Formatters present content beyond ordinary input fields.
+View|Provide a different form layout for a specific audience|Named layouts can show different fields on the same table.
+Template|Populate standard field values for a recurring incident|Applying a template reduces repetitive entry.
+Form Designer|Drag fields into a configured form layout|Administrators can arrange fields and sections visually.
+Save|Persist edits while keeping the current form open|The standard Save action leaves the record in view.
+Update|Persist changes to an existing record and return to the prior list|The standard Update action exits the form.
+Submit|Insert a new record and leave the creation form|Submit creates the initial record.
+Insert and Stay|Create a separate record from current values and remain on the new form|This creates a new row while retaining the form context.
+Work notes|Add an internal journal entry for support staff|Standard incident work notes are intended for fulfillers.
+Additional comments|Send a customer-facing journal update on a standard incident|Comments may be visible to the requester.
+Assignment group|Identify the team responsible for a task|The team can own work before an individual is selected.
+Assigned to|Identify the individual responsible for a ticket|This field references a user.
+Impact|Describe the breadth of disruption to the business|Consider how many services or users are affected.
+Urgency|Describe how long a resolution can reasonably wait|Time sensitivity drives this input.
+Priority|Rank incident handling using impact and urgency|A lookup matrix commonly combines the two inputs.
+Assignment rule|Route qualifying unassigned work to a team automatically|Conditions determine routing.
+Freeform board|Arrange cards manually without a predefined query structure|Users organize lanes and cards themselves.
+Guided board|Make board lanes correspond to values of a record field|Moving a card can change the underlying field.
+Dashboard|Display several visualizations on a shared screen|A dashboard brings related metrics together.
+Time series|Show how incident volume changes month by month|Dates provide the horizontal sequence.
+Bar chart|Compare incident counts across support teams|Bar lengths make category comparisons easy.
+Notification|Send an email when a record meets specified trigger conditions|The configuration defines when, who and what to send.
+#
+Knowledge base|Create a governed collection of help articles|Each collection can have its own access and lifecycle settings.
+Knowledge category|Group articles by subject within a collection|Categories organize browsing hierarchically.
+User criteria|Define the audience allowed to read knowledge content|Audience rules can use groups, roles and other attributes.
+Knowledge article|Publish a reusable troubleshooting procedure|A single document provides instructions or answers.
+Article feedback|Capture a reader's assessment of usefulness|Reader input supports content improvement.
+Retirement|Withdraw an obsolete article from normal published use|The lifecycle can preserve the historical record.
+Draft|Keep an unfinished article in the authoring stage|The content is still being prepared.
+Review|Route an article for assessment before publication|Approval workflows can place content in this stage.
+Published|Identify an article released to eligible readers|Access rules still apply.
+Valid to|Set the date through which an article remains current|This date helps manage aging content.
+Can contribute|Identify who may author content in a knowledge base|Contribution criteria govern authorship.
+Cannot read|Explicitly exclude an audience from reading a knowledge base|A matching exclusion takes precedence over inclusion for ordinary readers.
+Catalog item|Offer a single requestable laptop product|The order creates a requested item for fulfillment.
+Order guide|Bundle a laptop, phone and badge in a guided onboarding order|The guide can generate several requested items.
+Record producer|Create an incident directly from a simplified catalog form|A producer writes a record to its target table.
+Variable|Ask the requester for a preferred delivery date|A variable captures ordering information.
+Variable set|Reuse the same delivery questions across multiple offerings|A shared collection reduces duplication.
+Catalog client script|Run browser logic when a requester changes a variable|Catalog scripts respond to form events.
+Request (REQ)|Track the overall order containing several products|The request is the parent order.
+Requested item (RITM)|Track fulfillment of one product in an order|Each ordered offering has an item record.
+Catalog task (SCTASK)|Assign a fulfillment step to the hardware team|An item can require several tasks.
+Catalog UI policy|Show a delivery variable only when shipping is selected|Declarative conditions control variable behavior.
+Reference variable|Choose one existing department record on an order form|The answer points to a row in another table.
+Multi-row variable set|Collect a repeating list of devices in one request|The requester can add rows with the same columns.
+Trigger|Specify when an automated flow starts|A record change or schedule can start a flow.
+Action|Perform a single operation such as creating a record in a flow|Actions perform units of work.
+Subflow|Reuse a sequence of steps with defined inputs and outputs|A calling flow invokes reusable logic.
+Data pill|Pass a prior step's output to a later action visually|The token points to dynamic data.
+Spoke|Package related integration actions for an external service|IntegrationHub groups actions by system or function.
+Workflow Studio|Use a unified environment for designing process automations|It brings automation design tools together.
+Virtual Agent|Provide conversational self-service through chat|Users interact with automated conversations.
+Topic|Define a particular chatbot conversation such as password assistance|A topic contains the dialog logic.
+Natural language understanding|Interpret a free-text request to determine intent|Language models associate phrases with intents.
+Live agent transfer|Escalate an unresolved chat to a human|A handoff continues support with a person.
+Ask for Approval|Pause a flow for an authorization decision|Approval rules determine the required response.
+For Each|Repeat flow actions for every result in a collection|The loop processes individual entries.
+#
+Table|Store records of one type in rows and columns|Each table defines a schema.
+System Dictionary|Inspect field types, defaults and column definitions|Dictionary entries describe tables and fields.
+Schema Map|Visualize relationships between tables|The map shows references and inheritance graphically.
+Table extension|Create a child table inheriting a parent's fields|Incident inherits shared fields from Task.
+Dictionary override|Change an inherited field's default on a child table only|An override preserves the parent definition.
+sys_id|Identify a record with a platform-generated 32-character identifier|References generally store this identifier.
+Reference field|Link Caller to one existing user record|The stored identifier resolves to a display value.
+Dot-walking|Read Caller → Department → Name without copying data|Each intermediate step follows a reference.
+Reference qualifier|Limit selectable users in a lookup to active employees|This filters choices and does not enforce record security.
+Display value|Show a readable name in place of a referenced identifier|A display field supplies the label.
+Many-to-many table|Link multiple students to multiple courses using association records|Each association joins two records.
+Glide list|Select multiple referenced users in a single field|Watch list is a common example.
+Boolean|Store a true or false flag|A checkbox represents two logical states.
+Choice|Offer one priority from a predefined set|Labels represent defined values.
+Journal input|Append a new dated note while retaining prior entries|New contributions are recorded separately.
+Date/Time|Record the exact moment an incident opened|This type includes both calendar date and time.
+Currency|Capture a monetary amount with its denomination|The currency code distinguishes monetary units.
+String|Preserve leading zeroes in a nonnumeric employee code|Text preserves formatting that numeric conversion could lose.
+Table read ACL|Check whether a user can retrieve the incident record itself|Record access comes before access to particular fields.
+Field read ACL|Investigate a hidden Cost value on an otherwise readable incident|A separate field check can restrict visibility.
+Field write ACL|Check permission to change a visible protected field|Reading a value alone does not authorize editing it.
+Create ACL|Authorize insertion of a new row|Creation is a distinct operation.
+Delete ACL|Authorize removal of an existing record|Update permission alone does not allow removal.
+security_admin|Elevate privileges to maintain access control rules|This elevated role protects sensitive security configuration.
+Requires role|Check that a user holds at least one role listed on an ACL|Listed roles are alternatives within this check.
+Data condition|Restrict an ACL using State is not Closed without scripting|The condition tests record values.
+ACL script|Evaluate custom access logic using the answer variable|A true script result satisfies the scripted portion.
+Allow If|Grant access through a matching rule when all its required checks pass, subject to other applicable checks|A failed rule alone may leave another grant available.
+Deny Unless|Require a mandatory access check that another allow rule cannot bypass|Failure blocks access even when an allow rule would pass.
+Debug Security Rules|Trace which access checks passed during a session|Debug output helps isolate an ACL failure.
+Data source|Define where an incoming file or external dataset originates|Source configuration describes how to retrieve data.
+Import set table|Stage incoming spreadsheet rows before transformation|Staging separates source data from destination records.
+Transform map|Connect a staging table to a destination table and define conversion rules|A map controls how imported rows become target records.
+Field map|Connect a particular source column to a destination column|It describes one mapping within a transformation.
+Coalesce|Match employee numbers to update existing rows during import|A match updates the record and an unmatched row normally inserts.
+Scheduled import|Run a recurring data load at a specified time|The schedule automates repeated imports.
+Configuration item|Represent an operational component whose dependencies matter to service delivery|A CI records operational information.
+Asset|Track purchase cost, ownership and financial lifecycle|Asset management emphasizes financial and contractual details.
+CMDB|Store operational components and their relationships|It supports dependency and impact analysis.
+CSDM|Follow a common prescriptive model for organizing service data|The model standardizes how services and related records are represented.
+CI relationship|Describe that an application runs on a particular server|A typed link connects two configuration items.
+Dependency View|Explore a visual map of upstream and downstream CI connections|This helps assess the impact of a failure.
+Identification rule|Determine whether an incoming CI matches an existing one|Identifiers help prevent duplicate CIs.
+Reconciliation rule|Control which data source may update a CI attribute|Source authority protects trusted values.
+Discovery|Identify infrastructure automatically by scanning supported environments|Discovery supplies CI data.
+CMDB Health|Assess completeness, correctness and compliance of CI data|These measures expose quality issues.
+Service Mapping|Trace components supporting a particular application service|It builds service dependency maps.
+Identification and Reconciliation Engine|Apply centralized CI matching and source-authority rules on ingestion|IRE combines identification and reconciliation.
+Security Center|Review instance security posture and recommended improvements|The application centralizes security assessments.
+Customer responsibility|Decide who receives privileged roles within the customer's instance|Customers manage their users and access configuration.
+Provider responsibility|Protect the underlying hosted platform infrastructure|The provider operates the hosting environment.
+Shared responsibility model|Explain how platform protection duties are divided between provider and customer|Security depends on both parties carrying out their duties.
+Multi-factor authentication|Require another verification factor beyond a password|A second factor reduces reliance on a password alone.
+Least privilege|Grant only the access needed for a job|Limiting unnecessary permissions reduces exposure.
+#
+UI Policy|Make a field mandatory on a form when a condition becomes true without writing code|Policies drive conditional form behavior.
+UI Policy Action|Specify which field becomes visible, mandatory or read-only under a policy|The action defines the field and its changed behavior.
+Reverse if false|Apply the opposite UI policy actions when the condition stops matching|This option reverses the configured behavior.
+Data Policy|Enforce mandatory or read-only requirements for server-side imports when configured to apply|Server enforcement covers paths beyond interactive forms.
+Client Script|Run custom JavaScript in the user's form browser|Client logic handles interactive behavior.
+UI Action|Add a custom form button or context menu operation|UI actions expose commands to users.
+onLoad|Initialize browser logic when a form opens|This event runs during form loading.
+onChange|Respond to a particular field value changing|This handler can inspect old and new values.
+onSubmit|Validate user input just before form submission|Returning false can stop the submission.
+onCellEdit|Handle an edit made directly in a list cell|This client script type is specific to list editing.
+g_form|Manipulate fields on the current client form using a platform object|GlideForm exposes methods such as setValue.
+g_user|Read current user information in a client script|GlideUser provides browser-side user details.
+Before Business Rule|Set a field on the current record immediately before the database write|Changes are saved with the operation.
+After Business Rule|Update a related record synchronously after the database write|The original write has already occurred.
+Async Business Rule|Queue server work after a change without making the user wait for it|A scheduled background process handles execution.
+Display Business Rule|Prepare server data in g_scratchpad as the form loads|Client scripts can consume the prepared values.
+Script Include|Define reusable server-side functions or classes|Other scripts can call shared logic.
+GlideAjax|Request server data from a client-callable Script Include|A callback can process the server response.
+GlideRecord|Query and manipulate table rows from server code|This API works with database records.
+GlideSystem (gs)|Write a server log message using info()|The gs object exposes system utilities.
+current|Access the record being processed by a Business Rule|This variable represents the active row.
+previous|Read the original record values in a synchronous update Business Rule|The prior state is unavailable in async rules.
+Update set|Group captured configuration changes for migration between instances|Routine incident data is generally excluded.
+Preview update set|Check incoming configuration for collisions before applying it|Preview identifies problems for resolution.
+Commit update set|Apply a reviewed retrieved change package to the destination|Commit writes the captured changes.
+Complete state|Mark a finished local change package ready for retrieval|Finish capturing changes before transporting the package.
+Retrieved update sets|Locate incoming change packages on the target instance|Review and preview them here before committing.
+Update source|Configure the remote instance from which to retrieve completed packages|A source defines the connection for retrieval.
+Customer update|Inspect a single captured customization within a change package|The update XML describes the individual change.
+Back out|Attempt to reverse the changes from a committed update set|Check for conflicts and dependencies before reversal.`
+const domains=['Platform Overview and Navigation','Instance Configuration','Configuring Applications for Collaboration','Self Service & Automation','Database Management and Platform Security','Data Migration and Integration'],weights=[7,10,20,20,30,13],counts=[4,6,12,12,18,8]
+const pools=data.split('\n#\n').map((s,d)=>s.split('\n').map(line=>{let [term,caseText,why]=line.split('|');return {term,caseText,why,d}}))
+const all=pools.flat(),main=document.querySelector('main'),key='studyDesk.v2',el=id=>document.getElementById(id)
+let state={stats:{},log:[],run:null,dark:false},page='home',cards=[],ci=0
+try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{el('warning').textContent='Browser storage unavailable. Keep this tab open.'}}
+function paint(){document.body.classList.toggle('dark',state.dark);el('theme').textContent=state.dark?'Light mode':'Dark mode'}
+function show(html){main.innerHTML=html;window.scrollTo(0,0)}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function make(f,type){
+ const pool=pools[f.d],i=pool.indexOf(f),near=pool.slice(i-i%6,i-i%6+6)
+ let [a,b,c]=shuffle(near.filter(x=>x!==f)),options,title
+ if(type===2){
+ title='Which two pairings correctly match a term to its use?'
+ options=[f,a,b,c].map((x,j)=>({text:x.term+' — '+[f,a,c,b][j].caseText,ok:j<2}))
+ }else{
+ title=type?'Which task best matches '+f.term+'?':f.caseText+'. Which option fits best?'
+ options=[f,a,b,c].map(x=>({text:type?x.caseText:x.term,ok:x===f}))
+ }
+ return {term:f.term,d:f.d,type,title,options:shuffle(options),why:(type===2?[f,a,b,c]:[f]).map(x=>x.term+' — '+x.why).join('<br>'),picks:[]}
+}
+function correct(q){return q.options.every((o,i)=>o.ok===q.picks.includes(i))}
+function pct(n,t){return t?Math.round(100*n/t)+'%':'—'}
+function stat(list){let n=0,h=0;for(let f of list){let s=state.stats[f.term];if(s){n+=s.n;h+=s.h}}return {n,h}}
+function misses(){return all.filter(f=>state.stats[f.term]?.miss)}
+function home(){
+ page='home'
+ let log=state.log.slice(-8),seen=all.filter(f=>state.stats[f.term]).length,s=stat(all),miss=misses(),r=state.run
+ let metrics=pools.map(stat),weak=metrics.map((m,i)=>({...m,i})).filter(m=>m.n).sort((a,b)=>a.h/a.n-b.h/b.n)[0]
+ show(`<div class="hero row"><div><small>SERVICENOW &nbsp; / &nbsp; CSA PREP</small><h1>${r?'Continue your session':'Practice exam'}</h1><p>${r?r.name+' · '+r.qs.filter(q=>q.picks.length).length+' of '+r.qs.length+' attempted':'60 questions · 90 minutes · All six domains'}</p></div><nav>${r?'<button onclick="render()">Resume →</button><button onclick="discard()">Discard</button>':'<button onclick="start(-1)">Start mock exam →</button>'}</nav></div>
+ <div class="stats"><section>Concepts tried<b>${seen} / ${all.length}</b></section><section>Accuracy<b>${pct(s.h,s.n)}</b></section><section>To revisit<b>${miss.length}</b></section></div>
+ <div class="grid"><section><small>DOMAIN PRACTICE</small><h2>Pick a topic</h2><p>${all.length*3} prompts · 3 formats per concept<br>10 questions per round with instant feedback</p>
+ ${domains.map((d,i)=>`<button class="domain" onclick="start(${i})">${i+1}. ${d}<span>${weights[i]}% exam weight · ${metrics[i].n? pct(metrics[i].h,metrics[i].n)+' accuracy':'No attempts'}</span><progress aria-label="Accuracy" value="${metrics[i].h}" max="${metrics[i].n||1}"></progress></button>`).join('')}</section>
+ <div><section><small>REVIEW</small><h2>${weak?'Lowest accuracy':'Build your review list'}</h2><p>${weak?domains[weak.i]+' · '+weak.h+'/'+weak.n+' correct':'Complete a round to see which topics need more practice.'}</p><button class="primary" onclick="start(-2)" ${miss.length?'':'disabled'}>Retry missed (${miss.length})</button></section>
+ <section><small>FLASHCARDS</small><h2>Recall a concept</h2><select aria-label="Flashcard domain" id="deck"><option value="-1">All domains</option>${domains.map((d,i)=>'<option value="'+i+'">'+d+'</option>').join('')}</select><p><button onclick="flash()">Open deck →</button></p></section>
+ <section><small>RECENT SCORES</small><h2>Last 8 sessions</h2>${log.length?'<div class="chart">'+log.map(x=>'<div style="height:'+x.score+'%">'+x.score+'%</div>').join('')+'</div>'+log.reverse().map(x=>'<p>'+x.date+' · '+x.name+' · <b>'+x.h+'/'+x.n+'</b></p>').join(''):'<p>Your chart will appear after the first completed session.</p>'}</section></div></div>`)
+}
+function discard(){if(confirm('Discard the unfinished session and its answers?')){state.run=null;save();home()}}
+function start(i){
+ if(state.run){alert('Resume or discard your open session first.');return}
+ let exam=i===-1,list=exam?shuffle(pools.flatMap((p,j)=>shuffle(p).slice(0,counts[j]))):i===-2?shuffle(misses()):shuffle(pools[i]).slice(0,10)
+ if(!list.length)return
+ let offset=Math.floor(Math.random()*3)
+ state.run={name:exam?'Mock exam':i===-2?'Mistake review':'Domain '+(i+1),end:exam?Date.now()+5400000:0,pos:0,qs:list.map((f,k)=>make(f,(k+offset)%3))}
+ save();render()
+}
+function time(){return Math.ceil((state.run.end-Date.now())/1000)}
+function tick(){if(!state.run?.end)return;let t=time();if(t<=0)return finish(true);if(el('clock'))el('clock').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' left'}
+function explain(q){return '<div class="soft"><b>'+(correct(q)?'Correct':q.picks.length?'Incorrect':'Unanswered')+'</b><p>Answer: '+q.options.filter(o=>o.ok).map(o=>o.text).join(' / ')+'</p>'+q.why+'</div>'}
+function render(){
+ page='run';let r=state.run,q=r.qs[r.pos],n=r.qs.length,m=q.type===2?2:1
+ show(`<article><div class="row"><small>${r.name} · ${r.pos+1} / ${n}</small><span id="clock"></span></div><progress value="${r.pos+1}" max="${n}"></progress><p>${domains[q.d]}</p><h2>${q.title}</h2>Choose ${m}${m===2?' · Both required':''}
+ ${q.options.map((o,i)=>`<label><input name="choice" type="${m===2?'checkbox':'radio'}" onchange="pick(${i},this)" ${q.picks.includes(i)?'checked':''} ${q.checked?'disabled':''}>${o.text}</label>`).join('')}
+ <div id="msg" role="status">${q.checked?explain(q):''}</div>
+ <div class="row"><button onclick="go(${r.pos-1})" ${r.pos?'':'disabled'}>Back</button>
+ ${r.end?`<button onclick="flag()">${q.flag?'Unflag':'Flag'}</button><button onclick="finish(false)">Submit exam</button>`:''}
+ ${r.end&&r.pos===n-1?'':`<button class="primary" onclick="advance()">${!r.end&&!q.checked?'Check answer':r.pos===n-1?'See score':'Next →'}</button>`}</div>
+ ${r.end?'<p>● Attempted · ★ Flagged</p><nav class="map">'+r.qs.map((x,j)=>'<button class="'+(j===r.pos?'active ':'')+(x.picks.length?'soft':'')+'" onclick="go('+j+')">'+(j+1)+(x.flag?'★':x.picks.length?'●':'')+'</button>').join('')+'</nav>':''}</article>`)
+ tick()
+}
+function flag(){let q=state.run.qs[state.run.pos];q.flag=!q.flag;save();render()}
+function go(i){state.run.pos=i;save();render()}
+function pick(i,input){let r=state.run,q=r.qs[r.pos];if(r.end&&time()<=0)return finish(true)
+ if(q.type!==2)q.picks=[i];else if(!input.checked)q.picks=q.picks.filter(j=>j!==i);else if(q.picks.length===2){input.checked=false;el('msg').textContent='Uncheck one choice first.';return}else q.picks.push(i)
+ save();el('msg').textContent=''
+ if(r.end){let b=main.querySelector('.active');b.classList.toggle('soft',!!q.picks.length);b.textContent=(r.pos+1)+(q.flag?'★':q.picks.length?'●':'')}
+}
+function advance(){let r=state.run,q=r.qs[r.pos];if(!r.end&&!q.checked){if(q.picks.length!==(q.type===2?2:1)){el('msg').textContent='Select the required number of answers.';return}q.checked=true;save();return render()}if(r.pos===r.qs.length-1)return finish(false);go(r.pos+1)}
+function finish(expired){
+ let r=state.run,n=r.qs.length,h=r.qs.filter(correct).length,incomplete=r.qs.filter(q=>q.picks.length!==(q.type===2?2:1)).length
+ if(r.end&&!expired&&!confirm('Submit exam? '+incomplete+' incomplete answers will score zero.'))return tick()
+ for(let q of r.qs){let s=state.stats[q.term]??={n:0,h:0};s.n++;s.h+=Number(correct(q));s.miss=!correct(q)}
+ state.log.push({date:new Date().toLocaleDateString(),name:r.name,n,h,score:Math.round(100*h/n)});state.log=state.log.slice(-50);state.run=null;save();page='result'
+ show('<article><small>'+(expired?'TIME EXPIRED':r.name)+'</small><h1>'+pct(h,n)+' · '+h+' / '+n+'</h1>'+domains.map((d,i)=>{let a=r.qs.filter(q=>q.d===i);return a.length?'<p>'+d+' · '+a.filter(correct).length+'/'+a.length+'</p>':''}).join('')+'<p><button onclick="home()">Dashboard</button> '+(misses().length?'<button class="primary" onclick="start(-2)">Retry missed</button>':'')+'</p><h2>Answer review</h2>'+r.qs.map((q,i)=>'<details><summary>'+(correct(q)?'✓ ':'✗ ')+(i+1)+'. '+q.title+'</summary><p>Your answer: '+(q.picks.map(j=>q.options[j].text).join(' / ')||'Skipped')+'</p>'+explain(q)+'</details>').join('')+'</article>')
+}
+function flash(){cards=shuffle(pools[+el('deck').value]||all);ci=0;card()}
+function card(){let f=cards[ci];show(`<article><small>FLASHCARD · ${ci+1} / ${cards.length}</small><p>${domains[f.d]}</p><h2>${f.caseText}</h2><details><summary>Reveal answer</summary><h2>${f.term}</h2><p>${f.why}</p></details><div class="row"><button ${ci?'':'disabled'} onclick="ci--;card()">Previous</button><button class="primary" onclick="if(++ci===cards.length)home();else card()">${ci===cards.length-1?'Finish':'Next →'}</button></div></article>`)}
+paint();home();tick();setInterval(tick,1000)
+</script></body></html>

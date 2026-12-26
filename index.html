@@ -1,0 +1,46 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>CSA Study Desk</title>
+<style>
+*{box-sizing:border-box}body{background:#eff4f2;color:#163638;font:17px/1.5 system-ui;margin:0}main{max-width:730px;margin:5vh auto;padding:18px}header,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header{font-weight:750}article{background:white;padding:clamp(18px,5vw,42px);border-radius:22px;margin:22px 0;box-shadow:0 12px 40px #1538320d}progress{width:100%;accent-color:#087965;height:10px}h1{font-size:clamp(22px,4vw,29px);line-height:1.28}small{color:#37655e;font-weight:650}button,label{font:inherit;border-radius:12px;padding:13px 17px;cursor:pointer}button{background:#075e54;color:white;border:none;font-weight:650}header button{background:#d7e8e3;color:#134f49;font-size:14px}label{display:block;border:1px solid #cfddda;margin:10px 0}label:has(:checked){background:#eaf8f4;border-color:#087965}input{accent-color:#087965;margin-right:14px}footer{margin-top:24px}aside{background:#fff4dc;padding:18px;border-radius:12px;margin-top:16px}label.good{background:#dbf7e8;border-color:#14845a}label.bad{background:#ffeded;border-color:#c55050}
+</style>
+<main><header>CSA / Study Desk<button id=mode>Flashcards</button></header><article id=panel aria-live=polite></article><small>Independent ServiceNow CSA practice · Unofficial study material</small></main>
+<script>
+const bank=[
+['Access controls','An analyst can open an incident but cannot see its Cost field. Which permission should you investigate first?',['Table create','Field read','Field write','Table delete'],'1','Opening the record confirms record access. Reading a particular field can require an additional field read check.'],
+['Access controls','Which two permissions cover viewing and changing a protected field, assuming record access is granted?',['Read','Delete','Write','Create'],'02','Read controls visibility. Write controls changes to an existing value.'],
+['Access controls','An Allow If rule requires the itil role and a state other than Closed. An itil user opens a closed ticket. Does this rule grant write access?',['Yes, the role is enough','Yes, opening grants write','No, the state condition fails'],'2','Both requirements must pass for this rule to grant access. Other rules may also apply.'],
+['Access controls','Which variable can an ACL script explicitly set to true to pass its script check?',['answer','isAllowed','displayValue'],'0','Use answer = true when the script logic permits access. Role and condition checks still apply.'],
+['Data model','An incident must link to one existing user as its caller. Which field type fits?',['Boolean','Choice','Reference'],'2','A reference stores a link to a record in another table.'],
+['Data model','A report needs the email address on the user record linked by Caller. Which technique follows that link?',['Coalescing','Dot-walking','Impersonation'],'1','Follow Caller → Email to retrieve the related value without copying it.'],
+['Imports','Where are incoming spreadsheet rows staged before transformation?',['Import set table','Update set','Access control list'],'0','The import set table holds source rows before a transform map sends data to the target.'],
+['Imports','An import should update a matching employee record based on employee number. Which field map option identifies matches?',['Mandatory','Read only','Coalesce'],'2','Coalesce uses matching values to locate existing target records. Choose a reliable unique key.'],
+['Forms','Which two field behaviors can a UI Policy Action control on a form?',['Mandatory','Database indexing','Visible','Table inheritance'],'02','UI Policy Actions can set mandatory, visible and read-only behavior.'],
+['Forms','Which client script type responds when a user changes the value of a specific field?',['onLoad','onChange','onSubmit'],'1','onChange responds to field changes. onSubmit runs when submitting the form.'],
+['Service catalog','Which catalog feature lets a user create a task record such as an incident directly through a simplified form?',['Record producer','Order guide','Variable set'],'0','A record producer creates a record in its target table using catalog input.'],
+['Service catalog','A new hire needs a laptop, phone and access badge requested together as separate catalog items. What should you configure?',['Dictionary override','Record producer','Order guide'],'2','An order guide groups several catalog items into one guided ordering experience.']
+]
+const panel=document.querySelector('#panel'), mode=document.querySelector('#mode')
+let cards=false, deck, pos, missed
+function start(items=bank){deck=items;pos=0;missed=[];show()}
+mode.onclick=()=>{cards=!cards;mode.textContent=cards?'Practice quiz':'Flashcards';start()}
+function show(){
+ if(pos===deck.length){
+ panel.innerHTML=cards?'<h1>Deck complete</h1>':'<small>SESSION RESULTS</small><h1>'+ (pos-missed.length)+' / '+pos+' correct · '+Math.round(100*(pos-missed.length)/pos)+'%</h1><p>'+ (missed.length?'Review these topics — '+[...new Set(missed.map(q=>q[0]))].join(', '):'All answers correct.')+'</p>'
+ panel.innerHTML+='<footer><button id=again>Restart all</button>'+(missed.length?'<button id=retry>Retry missed</button>':'')+'</footer>'
+ panel.querySelector('#again').onclick=()=>start()
+ if(missed.length)panel.querySelector('#retry').onclick=()=>start(missed)
+ return}
+ const q=deck[pos], [topic,title,choices,key,why]=q
+ panel.innerHTML='<small>'+topic+' · '+(pos+1)+' of '+deck.length+'</small><progress value="'+(pos+1)+'" max="'+deck.length+'"></progress><h1>'+title+'</h1>'+(cards?'':'Choose '+key.length+choices.map((a,i)=>'<label><input name=a type='+(key.length>1?'checkbox':'radio')+' value='+i+'>'+a+'</label>').join(''))+'<div role=status></div><footer><button>'+(cards?'Reveal answer':'Check answer')+'</button></footer>'
+ const button=panel.querySelector('button'),note=panel.querySelector('div')
+ button.onclick=()=>{
+ const inputs=[...panel.querySelectorAll('input')],pick=inputs.filter(x=>x.checked).map(x=>x.value).join('')
+ if(!cards&&pick.length!==key.length){note.textContent='Select exactly '+key.length+' to continue.';return}
+ if(!cards&&pick!==key)missed.push(q)
+ inputs.forEach(x=>{x.disabled=true;x.parentElement.className=key.includes(x.value)?'good':x.checked?'bad':''})
+ note.innerHTML='<aside><b>'+(cards?'':pick===key?'Correct · ':'Review · ')+[...key].map(i=>choices[i]).join(' and ')+'</b><br>'+why+'</aside>'
+ button.textContent=pos+1===deck.length?'Finish':'Next'
+ button.onclick=()=>{pos++;show()}
+ }}
+start()
+</script></html>
